@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>薄荷共享池 - Antigravity</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="bg-pattern"></div>
+    
+    <!-- 头部 -->
+    <header class="header">
+        <div class="header-left">
+            <div class="logo">
+                <span class="logo-icon">🌿</span>
+                <span class="logo-text">薄荷共享池</span>
+            </div>
+            <!-- 导航菜单 -->
+            <nav class="nav-menu">
+                <a href="/" class="nav-item">
+                    <span class="nav-icon">💻</span>
+                    <span class="nav-label">CLI</span>
+                </a>
+                <a href="/anti" class="nav-item active">
+                    <span class="nav-icon">🚀</span>
+                    <span class="nav-label">Antigravity</span>
+                </a>
+            </nav>
+        </div>
+        <div class="user-area" id="userArea">
+            <button class="btn btn-login" id="loginBtn" onclick="handleLogin()">
+                <span class="btn-icon">⚡</span>
+                登录
+            </button>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+        <!-- 仪表盘区域 -->
+        <section class="dashboard">
+            <h2 class="section-title">
+                <span class="title-icon">📊</span>
+                Antigravity 号池状态
+            </h2>
+            <div class="stats-grid">
+                <div class="stat-card stat-alive">
+                    <div class="stat-icon">✨</div>
+                    <div class="stat-content">
+                        <div class="stat-value" id="aliveCount">--</div>
+                        <div class="stat-label">存活凭证</div>
+                    </div>
+                    <div class="stat-glow"></div>
+                </div>
+                <div class="stat-card stat-dead">
+                    <div class="stat-icon">💀</div>
+                    <div class="stat-content">
+                        <div class="stat-value" id="deadCount">--</div>
+                        <div class="stat-label">失效凭证</div>
+                    </div>
+                    <div class="stat-glow"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 主体两栏布局 -->
+        <div class="content-grid">
+            <!-- 左侧排行榜 -->
+            <aside class="leaderboard-section">
+                <h2 class="section-title">
+                    <span class="title-icon">🏆</span>
+                    Antigravity 捐赠英雄榜
+                </h2>
+                <div class="leaderboard" id="leaderboard">
+                    <div class="loading-state">
+                        <div class="loading-spinner"></div>
+                        <span>加载中...</span>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- 右侧捐赠区域 -->
+            <section class="donate-section">
+                <h2 class="section-title">
+                    <span class="title-icon">💎</span>
+                    贡献 Antigravity 凭证
+                </h2>
+                <!-- 一键获取卡片 -->
+                <div class="oneclick-card" id="oneclickSection">
+                    <div class="oneclick-header">
+                        <span class="oneclick-badge">✨ 推荐</span>
+                        <h3>一键获取 Antigravity 凭证</h3>
+                    </div>
+                    <p class="oneclick-desc">点击下方按钮，将在新窗口打开 Google 授权页面，授权完成后请将回调地址粘贴到下方输入框</p>
+                    <button class="btn btn-oneclick" id="oneclickBtn" onclick="handleOneClick()">
+                        <span class="btn-content">
+                            <span class="google-icon">
+                                <svg viewBox="0 0 24 24" width="20" height="20">
+                                    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                                    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                                    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                                    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                                </svg>
+                            </span>
+                            <span>使用 Google 账号授权</span>
+                        </span>
+                        <span class="btn-loading">
+                            <span class="loading-spinner small"></span>
+                            <span>处理中...</span>
+                        </span>
+                    </button>
+                    
+                    <!-- 回调地址输入区域 -->
+                    <div class="callback-input-section" id="callbackInputSection" style="display: none;">
+                        <div class="callback-header">
+                            <span class="callback-icon">📋</span>
+                            <span>请粘贴回调地址</span>
+                        </div>
+                        <p class="callback-desc">授权完成后，浏览器会跳转到一个 <code>localhost</code> 开头的地址，请复制完整地址粘贴到下方：</p>
+                        <div class="form-group">
+                            <input type="text" id="callbackUrlInput" class="callback-input" placeholder="http://localhost:xxxx/oauth2/google/callback?code=xxx&state=xxx">
+                        </div>
+                        <div class="callback-actions">
+                            <button class="btn btn-outline" onclick="cancelOneClick()">取消</button>
+                            <button class="btn btn-donate" id="submitCallbackBtn" onclick="submitCallbackUrl()">
+                                <span class="btn-content">
+                                    <span class="btn-icon">🚀</span>
+                                    <span>提交获取凭证</span>
+                                </span>
+                                <span class="btn-loading">
+                                    <span class="loading-spinner small"></span>
+                                    <span>处理中...</span>
+                                </span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- 生成结果展示 -->
+                    <div class="oneclick-result" id="oneclickResult" style="display: none;">
+                        <div class="result-header">
+                            <span class="result-icon">🎉</span>
+                            <span>Antigravity 凭证获取成功！</span>
+                        </div>
+                        <div class="result-actions">
+                            <button class="btn btn-copy" onclick="copyCredential()">
+                                <span>📋 复制凭证</span>
+                            </button>
+                            <button class="btn btn-use" onclick="useCredential()">
+                                <span>🚀 直接使用</span>
+                            </button>
+                        </div>
+                        <pre class="credential-preview" id="credentialPreview"></pre>
+                    </div>
+                </div>
+
+                <!-- 手动捐赠卡片 -->
+                <div class="donate-card">
+                    <div class="donate-intro">
+                        <p>或者手动粘贴您的 Antigravity 凭证 JSON</p>
+                        <p class="intro-note">支持批量上传，多个凭证请用 <code>,,,</code> 分隔</p>
+                    </div>
+                    
+                    <div class="donate-form hidden" id="donateForm">
+                        <div class="form-group">
+                            <label for="keysInput">Antigravity 凭证 JSON</label>
+                            <textarea 
+                                id="keysInput" 
+                                placeholder='粘贴您的 Antigravity 凭证 JSON，只需三个必要字段：
+{
+  "refresh_token": "1//0gxxx...",
+  "project_id": "your-project-id",
+  "access_token": "ya29.xxx..."
+}'
+                            ></textarea>
+                        </div>
+                        <button class="btn btn-donate" id="donateBtn" onclick="handleDonate()">
+                            <span class="btn-content">
+                                <span class="btn-icon">🚀</span>
+                                <span>提交捐赠</span>
+                            </span>
+                            <span class="btn-loading">
+                                <span class="loading-spinner small"></span>
+                                <span>验证中...</span>
+                            </span>
+                        </button>
+                    </div>
+                    
+                    <div class="donate-locked show" id="donateLocked">
+                        <div class="locked-icon">🔐</div>
+                        <p>请先登录后再进行捐赠</p>
+                        <button class="btn btn-outline" onclick="handleLogin()">立即登录</button>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- 底部 -->
+    <footer class="footer">
+        <p>薄荷共享池 · 共建共享 · 让AI触手可及</p>
+    </footer>
+
+    <!-- Toast消息 -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="/static/js/common.js"></script>
+    <script src="/static/js/anti.js"></script>
+</body>
+</html>

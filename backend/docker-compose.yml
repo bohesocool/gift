@@ -1,0 +1,57 @@
+# 薄荷双模式凭证共享池 - Docker Compose配置
+# 支持 CLI 和 Antigravity 两种凭证类型
+version: '3.8'
+
+services:
+  bohe-pool:
+    build: .
+    container_name: bohe-dual-pool
+    restart: unless-stopped
+    ports:
+      - "8181:8181"
+    environment:
+      # ==================== OAuth2 配置 (linux.do) ====================
+      - OAUTH2_CLIENT_ID=${OAUTH2_CLIENT_ID:-}
+      - OAUTH2_CLIENT_SECRET=${OAUTH2_CLIENT_SECRET:-}
+      - OAUTH2_REDIRECT_URI=${OAUTH2_REDIRECT_URI:-http://localhost:8181/oauth2/callback}
+      
+      # ==================== CLI 号池配置 ====================
+      # CLI 凭证使用 cloudaicompanion.googleapis.com API
+      - CLI_POOL_API_BASE_URL=${CLI_POOL_API_BASE_URL:-http://localhost:5035}
+      - CLI_POOL_API_AUTH_KEY=${CLI_POOL_API_AUTH_KEY:-change-me-cli-pool-api-auth-key}
+      
+      # ==================== Antigravity 号池配置 ====================
+      # Antigravity 凭证使用 cloudcode-pa.googleapis.com API
+      - ANTI_POOL_API_BASE_URL=${ANTI_POOL_API_BASE_URL:-http://localhost:5036}
+      - ANTI_POOL_API_AUTH_KEY=${ANTI_POOL_API_AUTH_KEY:-change-me-anti-pool-api-auth-key}
+      
+      # ==================== Google OAuth 一键获取配置 ====================
+      - GOOGLE_OAUTH_REDIRECT_URI_CLI=${GOOGLE_OAUTH_REDIRECT_URI_CLI:-http://localhost:8181/oauth2/google/cli/callback}
+      - GOOGLE_OAUTH_REDIRECT_URI_ANTI=${GOOGLE_OAUTH_REDIRECT_URI_ANTI:-http://localhost:8181/oauth2/google/anti/callback}
+      
+      # ==================== 应用配置 ====================
+      - APP_NAME=${APP_NAME:-薄荷共享池}
+      # APP_SECRET_KEY 不配置会自动生成随机密钥
+      # - APP_SECRET_KEY=${APP_SECRET_KEY}
+      - DEBUG=${DEBUG:-false}
+      - SESSION_EXPIRE_HOURS=${SESSION_EXPIRE_HOURS:-24}
+      
+    volumes:
+      # 持久化数据库文件
+      - bohe_data:/app/backend/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8181/api/stats/cli"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  bohe_data:
+    name: bohe-cli-pool-data
+
